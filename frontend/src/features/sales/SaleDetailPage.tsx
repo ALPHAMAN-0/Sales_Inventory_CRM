@@ -35,7 +35,7 @@ export function SaleDetailPage() {
             <Button variant="secondary" onClick={() => navigate('/sales')}>
               Back
             </Button>
-            <a href={invoiceUrl(sale.id)} target="_blank" rel="noreferrer">
+            <a href={invoiceUrl(sale.id)} target="_blank" rel="noopener">
               <Button>Download invoice (PDF)</Button>
             </a>
           </div>
