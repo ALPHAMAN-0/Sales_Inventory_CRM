@@ -11,7 +11,9 @@ These concepts apply across the modules. Each one lists how it works and the fil
 - **Store feed.** A Sanctum token with the `store:read` ability. The `ability` middleware alias checks it (`backend/routes/api.php`).
 - **Roles.** `admin` and `employee`, through `spatie/laravel-permission` (`backend/config/permission.php`, `backend/database/seeders/RolePermissionSeeder.php`).
 - **Policies.** `ProductPolicy` allows create, update and delete for admins only. `CustomerPolicy::assign` allows admins only. `SalePolicy::create` allows admins and employees. The policies are registered in `backend/app/Providers/AppServiceProvider.php`.
-- **Gaps.** Some read endpoints check only that the user is signed in. The customer and lost-customer lists are one example. See [§11](11-risks-and-technical-debt.md), risks R-01 and R-02.
+- **Staff gate.** Every business route needs the `admin` or `employee` role (`role:admin|employee` in `backend/routes/api.php`). A token without a role, such as the store feed token, gets `403`.
+- **Login limit.** Five tries per minute for one email and address, and 20 per minute for one address (`RateLimiter::for('login')` in `backend/app/Providers/AppServiceProvider.php`).
+- **Gaps.** Read endpoints do not separate admins from employees. The customer and lost-customer lists are one example. See [§11](11-risks-and-technical-debt.md), risks R-01 and R-02.
 - **Frontend guards.** `ProtectedRoute` and `RoleRoute` hide pages from users who should not see them. These guards are not a security boundary (`frontend/src/app/`).
 
 ## Validation

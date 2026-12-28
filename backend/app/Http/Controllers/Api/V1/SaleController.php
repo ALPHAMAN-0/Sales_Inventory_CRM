@@ -26,7 +26,7 @@ class SaleController extends Controller
             ->when($request->filled('customer_id'), fn ($q) => $q->where('customer_id', $request->integer('customer_id')))
             ->when($request->filled('branch_id'), fn ($q) => $q->where('branch_id', $request->integer('branch_id')))
             ->latest('sold_at')
-            ->paginate((int) $request->integer('per_page', 20));
+            ->paginate($this->perPage($request));
 
         return SaleResource::collection($sales);
     }
@@ -34,7 +34,17 @@ class SaleController extends Controller
     public function store(StoreSaleRequest $request): JsonResponse
     {
         $validated = $request->validated();
-        $employeeId = $validated['employee_id'] ?? $request->user()->employee?->id;
+        $user = $request->user();
+        $ownEmployeeId = $user->employee?->id;
+        $employeeId = $validated['employee_id'] ?? $ownEmployeeId;
+
+        // Only an admin may attribute a sale to another employee; everyone
+        // else records under their own profile.
+        abort_if(
+            $employeeId && (int) $employeeId !== $ownEmployeeId && ! $user->hasRole('admin'),
+            403,
+            'You can only record sales under your own employee profile.',
+        );
 
         if (! $employeeId) {
             throw ValidationException::withMessages([
