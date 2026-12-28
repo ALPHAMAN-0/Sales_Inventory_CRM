@@ -480,25 +480,27 @@ Sign in as **admin** at http://localhost:5173, then:
 
 All routes are prefixed with `/api/v1` (see [`routes/api.php`](backend/routes/api.php)).
 SPA routes use the Sanctum session cookie and the `api` rate limit (120 requests/minute).
+"Staff" means a user with the `admin` or `employee` role. A token without a role, such as the store feed
+token, gets `403` on those routes. Lists return at most 100 rows per page.
 
 | Method | Path | Who | Purpose |
 |---|---|---|---|
-| POST | `/login` | public | Start an SPA session |
+| POST | `/login` | public | Start an SPA session (5 tries per minute for one email and address, 20 for one address) |
 | POST | `/logout` | signed in | End the session |
 | GET | `/user` | signed in | Current user and role |
-| GET | `/branches` | signed in | Branch list (branch switcher) |
-| GET | `/products`, `/products/{product}` | signed in | Catalog with per-branch stock |
+| GET | `/branches` | staff | Branch list (branch switcher) |
+| GET | `/products`, `/products/{product}` | staff | Catalog with per-branch stock |
 | POST / PUT / DELETE | `/products`, `/products/{product}` | admin | Create, update or delete a product |
-| GET | `/sales`, `/sales/{sale}` | signed in | Sales list and detail with line items |
-| POST | `/sales` | admin, employee | Record a sale (atomic stock deduction, `409` on shortage) |
-| GET | `/sales/{sale}/invoice` | signed in | Stream the invoice PDF |
-| GET / POST | `/customers` | signed in | List or create customers |
-| GET | `/customers/{customer}` | signed in | Customer detail with purchase history |
-| GET | `/crm/lost-customers` | signed in (admin page in the SPA) | Customers flagged as lost |
-| GET | `/crm/assignments` | signed in | Recovery assignments |
+| GET | `/sales`, `/sales/{sale}` | staff | Sales list and detail with line items |
+| POST | `/sales` | admin, employee | Record a sale (atomic stock deduction, `409` on shortage). Only an admin can record it for another employee |
+| GET | `/sales/{sale}/invoice` | staff | Stream the invoice PDF |
+| GET / POST | `/customers` | staff | List or create customers |
+| GET | `/customers/{customer}` | staff | Customer detail with purchase history |
+| GET | `/crm/lost-customers` | staff (admin page in the SPA) | Customers flagged as lost |
+| GET | `/crm/assignments` | staff | Recovery assignments |
 | POST | `/crm/customers/{customer}/assign` | admin | Assign a lost customer to an employee |
 | POST | `/crm/campaigns` | admin | Queue re-engagement offers (all lost or selected) |
-| GET | `/kpi/dashboard`, `/kpi/employees/{employee}` | signed in | KPI leaderboard and employee detail |
+| GET | `/kpi/dashboard`, `/kpi/employees/{employee}` | staff | KPI leaderboard and employee detail |
 | GET | `/store/products`, `/store/products/{sku}` | token with `store:read` | E-commerce feed (60 requests/minute) |
 
 ---

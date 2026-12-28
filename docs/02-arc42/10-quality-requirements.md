@@ -40,7 +40,7 @@ flowchart TD
 
 ## Measures in the code
 
-- API rate limit: 120 requests per minute per user or IP. Store feed limit: 60 requests per minute.
+- API rate limit: 120 requests per minute per user or IP. Store feed limit: 60 requests per minute. Login limit: 5 per minute for one email and address, 20 for one address.
 - Lost threshold: 90 days by default (`CRM_LOST_THRESHOLD_DAYS`). An admin value in the settings table overrides it.
 - KPI points per recovery: 10 by default (`CRM_KPI_RECOVERY_POINTS`).
 - Tax rate: 0.05 by default (`CRM_TAX_RATE`).
